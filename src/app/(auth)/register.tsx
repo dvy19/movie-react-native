@@ -56,7 +56,7 @@ export default function Register() {
       )
 
 
-      router.navigate("/(auth)/login")
+      router.navigate("/(auth)/userDetails")
 
       
     } catch (err) {
