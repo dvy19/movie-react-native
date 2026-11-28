@@ -6,6 +6,8 @@ export const endpoints={
     LOGIN : "accounts/login/",
     CREATE_PROFILE :"accounts/create-user/",
 
-    GET_SURVEY:"accounts/surveys/create/"
+    GET_SURVEY:"accounts/surveys/create/",
+
+    GET_GENRES:'movies/get-genre/'
 
 }

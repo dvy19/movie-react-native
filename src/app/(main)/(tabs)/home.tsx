@@ -6,6 +6,8 @@ import { Survey } from '@/models/CommModels';
 import { commService } from '@/services/commService';
 import SurveyCard from '@/components/SurveyCard';
 
+import GenreList from '@/components/GenreList';
+
 export default function Home() {
 
     const[survey,setSurvey]=useState<Survey>()
@@ -58,6 +60,10 @@ export default function Home() {
             )}
          
 
+        </View>
+
+        <View>
+          <GenreList></GenreList>
         </View>
 
         {/* Movies / Feed Section Slot */}
