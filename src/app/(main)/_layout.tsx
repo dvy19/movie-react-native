@@ -32,7 +32,7 @@ export default function MainLayout() {
       <Drawer.Screen
         name="savedFacts"
         options={{
-          title: "Saved Facts",
+          title: "Saved Movies",
           drawerIcon: ({ color, size }) => (
             <Ionicons
               name="bookmark"

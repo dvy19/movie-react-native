@@ -10,6 +10,10 @@ import {
   Platform,
   ActivityIndicator,
   Alert,
+  Modal,
+  Pressable,
+  FlatList
+ 
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
@@ -17,8 +21,27 @@ import { Ionicons } from '@expo/vector-icons';
 import { UserProfileReq } from '@/models/AuthModels';
 import { AuthService } from '@/services/AuthService';
 import { router } from 'expo-router';
+import storageService from '@/services/storageService';
+import { StackToolbar } from 'expo-router/build/layouts/stack-utils/index.js';
 
 
+export interface CountryOption {
+  label: string;
+  code: string; // ISO 3166-1 alpha-2 code for TMDB with_origin_country
+}
+
+export const COUNTRIES: CountryOption[] = [
+  { label: "United States", code: "US" },
+  { label: "India", code: "IN" },
+  { label: "United Kingdom", code: "GB" },
+  { label: "South Korea", code: "KR" },
+  { label: "Japan", code: "JP" },
+  { label: "France", code: "FR" },
+  { label: "Germany", code: "DE" },
+  { label: "Canada", code: "CA" },
+  { label: "Australia", code: "AU" },
+  { label: "Brazil", code: "BR" },
+];
 
 const GENDER_OPTIONS = ['Male', 'Female', 'Non-binary', 'Prefer not to say'];
 
@@ -33,6 +56,11 @@ export default function UserDetails() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [countryCode, setCountryCode] = useState<string | null>(null);
+  const [isCountryModalOpen, setIsCountryModalOpen] = useState(false);
+
+  const selectedCountry = COUNTRIES.find((item) => item.code === countryCode);
 
   const handlePickImage = async () => {
     setError(null);
@@ -78,25 +106,29 @@ export default function UserDetails() {
   const handleSave = async () => {
     setError(null);
 
-    if (!name.trim() || !gender.trim() || !city.trim() || !country.trim()) {
-      setError('Please fill out your name, gender, city, and country.');
-      return;
-    }
+    
 
     const payload: UserProfileReq = {
       name: name.trim(),
       gender: gender.trim(),
       city: city.trim(),
-      country: country.trim(),
+      country: selectedCountry?.code ?? "",
       profile,
     };
 
     try {
       setIsSubmitting(true);
 
+      console.log(payload)
+
       const res=await AuthService.createProfile(payload)
 
-      router.push("/(main)/(tabs)/home")
+      console.log(selectedCountry?.code)
+
+
+      await storageService.saveCountry(selectedCountry?.code ?? "IN")
+
+      router.replace("/(main)/(tabs)/home")
       
     } catch {
       setError('Could not save profile details. Please try again.');
@@ -221,16 +253,6 @@ export default function UserDetails() {
                 );
               })}
             </View>
-            <View className="flex-row items-center bg-neutral-900 border border-neutral-800 rounded-xl px-4 h-12">
-              <Ionicons name="sparkles-outline" size={18} color="#737373" />
-              <TextInput
-                value={gender}
-                onChangeText={setGender}
-                placeholder="Or type custom gender"
-                placeholderTextColor="#525252"
-                className="flex-1 text-white text-sm ml-3"
-              />
-            </View>
           </View>
 
           {/* City & Country */}
@@ -252,23 +274,105 @@ export default function UserDetails() {
               </View>
             </View>
 
+          
+
+        </View>
+
             <View className="flex-1">
-              <Text className="text-neutral-300 text-sm font-medium mb-2">
-                Country
-              </Text>
-              <View className="flex-row items-center bg-neutral-900 border border-neutral-800 rounded-xl px-3.5 h-14">
-                <Ionicons name="globe-outline" size={20} color="#737373" />
-                <TextInput
-                  value={country}
-                  onChangeText={setCountry}
-                  placeholder="Country"
-                  placeholderTextColor="#525252"
-                  autoCapitalize="words"
-                  className="flex-1 text-white text-base ml-2.5"
-                />
-              </View>
+                <Text className="text-neutral-300 text-sm font-medium mb-2">
+                  Country
+                </Text>
+
+                <TouchableOpacity
+                  onPress={() => setIsCountryModalOpen(true)}
+                  activeOpacity={0.8}
+                  className="flex-row items-center justify-between bg-neutral-900 border border-neutral-800 rounded-xl px-3.5 h-14"
+                >
+                  <View className="flex-row items-center flex-1 mr-2">
+                    <Ionicons name="globe-outline" size={20} color="#737373" />
+                    <Text
+                      numberOfLines={1}
+                      className={`text-base ml-2.5 flex-1 ${
+                        selectedCountry ? "text-white" : "text-neutral-500"
+                      }`}
+                    >
+                      {selectedCountry ? selectedCountry.label : "Select Country"}
+                    </Text>
+                  </View>
+
+                  <Ionicons name="chevron-down" size={20} color="#737373" />
+                </TouchableOpacity>
+
+                <Modal
+                  visible={isCountryModalOpen}
+                  transparent
+                  animationType="fade"
+                  onRequestClose={() => setIsCountryModalOpen(false)}
+                >
+                  <Pressable
+                    onPress={() => setIsCountryModalOpen(false)}
+                    className="flex-1 bg-black/70 justify-end"
+                  >
+                    <Pressable
+                      onPress={(e) => e.stopPropagation()}
+                      className="bg-neutral-900 border-t border-neutral-800 rounded-t-3xl max-h-[70%] pb-6"
+                    >
+                      <View className="flex-row items-center justify-between px-5 py-4 border-b border-neutral-800">
+                        <Text className="text-white text-base font-semibold">
+                          Select Country
+                        </Text>
+                        <TouchableOpacity
+                          onPress={() => {
+                            setCountryCode(null);
+                            setIsCountryModalOpen(false);
+                          }}
+                        >
+                          <Text className="text-amber-400 text-sm font-medium">Clear</Text>
+                        </TouchableOpacity>
+                      </View>
+
+                      <FlatList
+                        data={COUNTRIES}
+                        keyExtractor={(item) => item.code}
+                        renderItem={({ item }) => {
+                          const isSelected = item.code === countryCode;
+                          return (
+                            <TouchableOpacity
+                              onPress={() => {
+                                setCountryCode(item.code);
+                                console.log(item.code)
+
+                                
+                                setIsCountryModalOpen(false);
+                              }}
+                              className={`flex-row items-center justify-between px-5 py-3.5 border-b border-neutral-800/60 ${
+                                isSelected ? "bg-amber-500/10" : ""
+                              }`}
+                            >
+                              <View>
+                                <Text
+                                  className={`text-base ${
+                                    isSelected ? "text-amber-400 font-semibold" : "text-white"
+                                  }`}
+                                >
+                                  {item.label}
+                                </Text>
+                                <Text className="text-neutral-500 text-xs mt-0.5">
+                                  {item.code}
+                                </Text>
+                              </View>
+
+                              {isSelected && (
+                                <Ionicons name="checkmark" size={20} color="#f59e0b" />
+                              )}
+                            </TouchableOpacity>
+                          );
+                        }}
+                      />
+                    </Pressable>
+                  </Pressable>
+                </Modal>
             </View>
-          </View>
 
           {/* Submit Button */}
           <TouchableOpacity
@@ -286,6 +390,8 @@ export default function UserDetails() {
             )}
           </TouchableOpacity>
         </View>
+
+
       </ScrollView>
     </KeyboardAvoidingView>
   );

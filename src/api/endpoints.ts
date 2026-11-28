@@ -10,6 +10,8 @@ export const endpoints={
 
     GET_GENRES:'movies/get-genre/',
 
-    GET_POPULAR_MOVIE:"movies/popular/"
+    GET_POPULAR_MOVIE:"movies/popular/",
+
+    FILTER_MOVIES:"movies/filter-movies/"
 
 }

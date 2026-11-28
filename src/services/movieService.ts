@@ -2,6 +2,8 @@ import api from "@/api/api";
 import { endpoints } from "@/api/endpoints";
 import { MovieGenres, PopularMovieResponse } from "@/models/MovieModels";
 import { tokenStorage } from "./tokenStorage";
+import { filterCSSAndStyleProperties } from "react-native-reanimated/lib/typescript/css/utils";
+import { Header } from "expo-router/build/react-navigation/index.js";
 
 export const movieService={
 
@@ -26,5 +28,66 @@ export const movieService={
         const data=await api.get(endpoints.GET_POPULAR_MOVIE)
 
         return data.data
-    }
+    },
+
+   
+    filterMovies :async ({
+            page = 1,
+            language = "en-US",
+            sort_by = "popularity.desc",
+            with_original_language = null,
+            with_origin_country = null,
+            include_adult = false,
+            primary_release_year = null,
+            "primary_release_date.gte": releaseDateGte = null,
+            "primary_release_date.lte": releaseDateLte = null,
+    }): Promise<PopularMovieResponse> => {
+
+            const token = await tokenStorage.getAccessToken();
+
+            /*
+            const params: Record<string, string | number | boolean> = {
+                page,
+                language,
+                sort_by,
+                include_adult,
+            };
+
+            if (with_original_language) {
+                params.with_original_language = with_original_language;
+            }
+            if (with_origin_country) {
+                params.with_origin_country = with_origin_country;
+            }
+            if (primary_release_year !== null && primary_release_year !== undefined) {
+                params.primary_release_year = primary_release_year;
+            }
+            if (releaseDateGte) {
+                params["primary_release_date.gte"] = releaseDateGte;
+            }
+            if (releaseDateLte) {
+                params["primary_release_date.lte"] = releaseDateLte;
+            }
+                */
+
+            const response = await api.get<PopularMovieResponse>(endpoints.FILTER_MOVIES, {
+                headers: {
+                Authorization: `Bearer ${token}`,
+                },
+                
+                params: {
+                        page,
+                        language,
+                        sort_by,
+                        with_original_language: with_original_language ?? undefined,
+                        with_origin_country: with_origin_country ?? undefined,
+                        include_adult,
+                        primary_release_year: primary_release_year ?? undefined,
+                        "primary_release_date.gte": releaseDateGte ?? undefined,
+                        "primary_release_date.lte": releaseDateLte ?? undefined,
+                    },
+                });
+
+            return response.data;
+        }
 }

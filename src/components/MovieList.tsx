@@ -11,6 +11,31 @@ export function MovieList({
 
     const[movies,setMovies]=useState<PopularMovie[]>()
 
+    const [useCountryPref, setUseCountryPref] = useState(false);
+
+
+    const[country,setCountry]=useState("")
+
+    const getFilterMovies=async()=>{
+
+       try{
+
+        const c=await storageService.getCountry()
+
+        setCountry(c)
+        const movies=await movieService.filterMovies({
+          with_origin_country:c
+        })
+
+        setMovies(movies.results)
+
+       }
+       catch(err){
+        console.log(err)
+       }
+    }
+
+
     const getMovies=async()=>{
 
         try{
@@ -26,7 +51,36 @@ export function MovieList({
     useEffect(()=>{
         getMovies()
     } , [])
+
   return (
+   <>
+
+    {/* Apply Country Preference Button Row */
+
+            /* we can also use the React Native Switch here*/
+            
+            }
+            <View className="mb-6">
+                <TouchableOpacity
+                  onPress={() => {setUseCountryPref((prev) => !prev) , getFilterMovies()}}
+                  activeOpacity={0.85}
+                  className="flex-row items-center justify-between px-4 py-3 rounded-2xl border border-neutral-800 bg-neutral-900"
+                >
+                  <Text className="text-sm font-semibold text-neutral-100">
+                    Apply Country Preference
+                  </Text>
+
+                  {/* Toggle Track + Knob */}
+                  <View
+                    className={`w-12 h-7 rounded-full p-1 justify-center ${
+                      useCountryPref ? 'bg-amber-500 items-end' : 'bg-neutral-700 items-start'
+                    }`}
+                  >
+                    <View className="w-5 h-5 rounded-full bg-white shadow" />
+                  </View>
+                </TouchableOpacity>
+            </View>
+
     <FlatList
       data={movies}
       keyExtractor={(item) => String(item.id)}
@@ -42,6 +96,7 @@ export function MovieList({
         </View>
       }
     />
+   </>
   );
 }
 
@@ -49,6 +104,7 @@ export function MovieList({
 import { Ionicons } from '@expo/vector-icons';
 import { PopularMovie } from '@/models/MovieModels';
 import { movieService } from '@/services/movieService';
+import storageService from '@/services/storageService';
 
 export interface MovieItem {
   id: string | number;

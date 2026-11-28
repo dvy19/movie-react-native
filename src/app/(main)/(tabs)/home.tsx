@@ -9,12 +9,29 @@ import SurveyCard from '@/components/SurveyCard';
 import {GenreList} from '@/components/GenreList';
 
 import MovieList from '@/components/MovieList';
+import storageService from '@/services/storageService';
 
 export default function Home() {
 
     const[survey,setSurvey]=useState<Survey>()
 
     const [useCountryPref, setUseCountryPref] = useState(false);
+
+    const[country,setCountry]=useState("")
+
+    const getCountry=async()=>{
+      
+
+        const c=await storageService.getCountry()
+
+        console.log(c)
+
+        setCountry(c)
+    }
+
+    useEffect(()=>{
+      getCountry()
+    } , [])
 
     const getSurvey=async()=>{
 
@@ -29,6 +46,7 @@ export default function Home() {
             console.log(err)
         }
     }
+
 
     useEffect(()=>{
         getSurvey()
@@ -64,31 +82,7 @@ export default function Home() {
           <GenreList />
         </View>
 
-            {/* Apply Country Preference Button Row */
-
-            /* we can also use the React Native Switch here*/
-            
-            }
-            <View className="mb-6">
-                <TouchableOpacity
-                  onPress={() => setUseCountryPref((prev) => !prev)}
-                  activeOpacity={0.85}
-                  className="flex-row items-center justify-between px-4 py-3 rounded-2xl border border-neutral-800 bg-neutral-900"
-                >
-                  <Text className="text-sm font-semibold text-neutral-100">
-                    Apply Country Preference
-                  </Text>
-
-                  {/* Toggle Track + Knob */}
-                  <View
-                    className={`w-12 h-7 rounded-full p-1 justify-center ${
-                      useCountryPref ? 'bg-amber-500 items-end' : 'bg-neutral-700 items-start'
-                    }`}
-                  >
-                    <View className="w-5 h-5 rounded-full bg-white shadow" />
-                  </View>
-                </TouchableOpacity>
-            </View>
+           
 
         {/* Movies / Feed Section Slot */}
         <View className="mb-6">
