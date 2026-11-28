@@ -54,7 +54,7 @@ export default function Login() {
       )
 
 
-      router.navigate("/(auth)/userDetails")
+      router.navigate("/(main)/(tabs)/home")
 
       
     } catch (err) {

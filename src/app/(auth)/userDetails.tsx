@@ -16,6 +16,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { UserProfileReq } from '@/models/AuthModels';
 import { AuthService } from '@/services/AuthService';
+import { router } from 'expo-router';
 
 
 
@@ -94,6 +95,8 @@ export default function UserDetails() {
       setIsSubmitting(true);
 
       const res=await AuthService.createProfile(payload)
+
+      router.push("/(main)/(tabs)/home")
       
     } catch {
       setError('Could not save profile details. Please try again.');

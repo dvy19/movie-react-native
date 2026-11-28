@@ -8,6 +8,8 @@ export const endpoints={
 
     GET_SURVEY:"accounts/surveys/create/",
 
-    GET_GENRES:'movies/get-genre/'
+    GET_GENRES:'movies/get-genre/',
+
+    GET_POPULAR_MOVIE:"movies/popular/"
 
 }
