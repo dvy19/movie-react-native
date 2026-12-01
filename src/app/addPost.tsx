@@ -14,23 +14,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
+import { commService } from '@/services/commService';
 
-interface AddPostScreenProps {
-  onClose?: () => void;
-  onSubmitPost?: (postData: {
-    title: string;
-    content: string;
-    imageUri: string | null;
-    category?: string;
-  }) => Promise<void> | void;
-}
 
 const POST_TAGS = ['Discussion', 'Review', 'Theory', 'News', 'Recommendation'];
 
-export default function AddPostScreen({
-  onClose,
-  onSubmitPost,
-}: AddPostScreenProps) {
+export default function AddPostScreen() {
+    
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [selectedTag, setSelectedTag] = useState('Discussion');
@@ -74,23 +64,38 @@ export default function AddPostScreen({
     }
 
     try {
-      setIsSubmitting(true);
-      if (onSubmitPost) {
-        await onSubmitPost({
-          title: title.trim(),
-          content: content.trim(),
-          imageUri,
-          category: selectedTag,
+        setIsSubmitting(true);
+
+        let imagePayload = null;
+
+        if (imageUri) {
+        const filename = imageUri.split('/').pop() || `post_${Date.now()}.jpg`;
+        const match = /\.(\w+)$/.exec(filename);
+        const mimeType = match ? `image/${match[1] === 'jpg' ? 'jpeg' : match[1]}` : 'image/jpeg';
+
+        imagePayload = {
+            uri: imageUri,
+            name: filename,
+            type: mimeType,
+        };
+        }
+
+        const response = await commService.createPost({
+            title: title.trim(),
+            content: content.trim(),
+            image: imagePayload,
+            category: "",
         });
-      }
+      
+    } 
+    catch (error) {
+      Alert.alert('Error', 'Failed to publish post. Please try again.');
+    } finally {
+      setIsSubmitting(false);
       // Reset fields on success
       setTitle('');
       setContent('');
       setImageUri(null);
-    } catch (error) {
-      Alert.alert('Error', 'Failed to publish post. Please try again.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -105,7 +110,7 @@ export default function AddPostScreen({
         {/* Top Navigation Header */}
         <View className="flex-row items-center justify-between px-4 py-3 border-b border-neutral-800/80">
           <TouchableOpacity
-            onPress={onClose}
+            //onPress={onClose}
             className="p-2 rounded-full bg-neutral-900 active:bg-neutral-800"
             accessibilityLabel="Close screen"
           >
@@ -144,40 +149,7 @@ export default function AddPostScreen({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Category / Flair Selector */}
-          <View className="mb-5">
-            <Text className="text-neutral-400 text-xs font-semibold uppercase tracking-wider mb-2.5">
-              Flair
-            </Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              className="flex-row"
-            >
-              {POST_TAGS.map((tag) => {
-                const isSelected = selectedTag === tag;
-                return (
-                  <TouchableOpacity
-                    key={tag}
-                    onPress={() => setSelectedTag(tag)}
-                    className={`mr-2 px-3.5 py-1.5 rounded-full border ${
-                      isSelected
-                        ? 'bg-amber-500/15 border-amber-500'
-                        : 'bg-neutral-900 border-neutral-800'
-                    }`}
-                  >
-                    <Text
-                      className={`text-xs font-medium ${
-                        isSelected ? 'text-amber-400' : 'text-neutral-400'
-                      }`}
-                    >
-                      {tag}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
+          
 
           {/* Post Title Input */}
           <View className="mb-4">

@@ -12,6 +12,8 @@ export const endpoints={
 
     GET_POPULAR_MOVIE:"movies/popular/",
 
-    FILTER_MOVIES:"movies/filter-movies/"
+    FILTER_MOVIES:"movies/filter-movies/",
+
+    CREATE_POST:"movies/posts"
 
 }
