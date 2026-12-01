@@ -1,7 +1,8 @@
 import api from "@/api/api";
 import { endpoints } from "@/api/endpoints";
-import { AuthResponse, LoginReq, RegisterReq, UserProfileReq, UserProfileRes } from "@/models/AuthModels";
+import { AuthResponse, LoginReq, RegisterReq, User, UserProfileReq, UserProfileRes } from "@/models/AuthModels";
 import { tokenStorage } from "./tokenStorage";
+import { Post } from "@/models/CommModels";
 
 
 export const AuthService={
@@ -53,5 +54,46 @@ export const AuthService={
         )
 
         return res.data
+    },
+
+    getSelfProfile:async():Promise<User>=>{
+
+
+        const token=await tokenStorage.getAccessToken()
+
+
+        const data=await api.get(endpoints.GET_SELF_PROFILE , 
+
+            {
+                 headers:{ 
+                            Authorization: `Bearer ${token}`,
+                            "Content-Type": "multipart/form-data", 
+                        },
+            }
+
+        )
+
+        return data.data
+    },
+
+
+    getMyPosts:async():Promise<Post[]>=>{
+        
+        const token=await tokenStorage.getAccessToken()
+
+
+        const data=await api.get(endpoints.GET_MY_POST , 
+
+             {
+                 headers:{ 
+                            Authorization: `Bearer ${token}`,
+                            "Content-Type": "multipart/form-data", 
+                        },
+            }
+
+        )
+
+        return data.data
+
     }
 }

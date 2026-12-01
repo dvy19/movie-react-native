@@ -14,6 +14,10 @@ export const endpoints={
 
     FILTER_MOVIES:"movies/filter-movies/",
 
-    CREATE_POST:"movies/posts"
+    CREATE_POST:"movies/posts",
+
+    GET_SELF_PROFILE:"accounts/get-self-profile/",
+
+    GET_MY_POST:"movies/posts/me/"
 
 }
