@@ -28,3 +28,37 @@ export interface SurveyQuestion{
     order:number
 
 }
+
+
+export interface PostReq{
+
+  title:string,
+  content:string,
+  image?: {
+        uri: string;
+        name: string;
+        type: string;
+    } | null,
+    category:string
+}
+
+export interface Post{
+  id:number,
+  title:string,
+  content:string,
+  category:string,
+  likes_count:number,
+  comments_count:number,
+  image?: {
+        uri: string;
+        name: string;
+        type: string;
+    } | null,
+  user:{
+    email:string,
+    id:number
+  }
+}
+export interface PostResponse{
+  data:Post[]
+}

@@ -7,6 +7,7 @@ import { commService } from '@/services/commService';
 import SurveyCard from '@/components/SurveyCard';
 
 import {GenreList} from '@/components/GenreList';
+import { Ionicons } from "@expo/vector-icons";
 
 import MovieList from '@/components/MovieList';
 import storageService from '@/services/storageService';
@@ -77,6 +78,22 @@ export default function Home() {
          
 
         </View>
+
+        <TouchableOpacity
+          //onPress={handleFabPress}
+          activeOpacity={0.85}
+          accessibilityLabel="Add new item"
+          style={{
+            shadowColor: "#f59e0b",
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.35,
+            shadowRadius: 8,
+            elevation: 8,
+          }}
+          className="absolute bottom-6 right-5 w-14 h-14 rounded-full bg-amber-500 items-center justify-center"
+        >
+          <Ionicons name="add" size={28} color="#0a0a0a" />
+        </TouchableOpacity>
 
         <View className="mb-6 -mx-4">
           <GenreList />
