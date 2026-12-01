@@ -60,9 +60,9 @@ export default function TabsLayout() {
       />
 
       <Tabs.Screen
-        name="community"
+        name="postScreenFeed"
         options={{
-          title: "Community",
+          title: "PostScreenFeed",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person-outline" size={size}  />
           ),
