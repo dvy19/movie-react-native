@@ -23,7 +23,7 @@ export function MovieList({
         const c=await storageService.getCountry()
 
         setCountry(c)
-        
+
         const movies=await movieService.filterMovies({
           with_origin_country:c
         })
@@ -89,7 +89,14 @@ export function MovieList({
       showsVerticalScrollIndicator={false}
       ItemSeparatorComponent={() => <View className="h-4" />}
       renderItem={({ item }) => (
-        <MovieCard movie={item} />
+        <MovieCard movie={item} onPress={() => 
+          
+          {
+
+            console.log(item.id)
+          router.push(`/movieDetailsScreen/${item.id}`)
+        }
+        } />
       )}
       ListEmptyComponent={
         <View className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 items-center">
@@ -106,6 +113,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { PopularMovie } from '@/models/MovieModels';
 import { movieService } from '@/services/movieService';
 import storageService from '@/services/storageService';
+import { router } from 'expo-router';
 
 export interface MovieItem {
   id: string | number;
@@ -118,7 +126,7 @@ export interface MovieItem {
 
 interface MovieCardProps {
   movie: PopularMovie;
-  onPress?: (movie: MovieItem) => void;
+  onPress?: () => void;
 }
 
 const TMDB_BACKDROP_BASE = 'https://image.tmdb.org/t/p/w780';
@@ -154,7 +162,7 @@ export function MovieCard({ movie, onPress }: MovieCardProps) {
 
   return (
     <TouchableOpacity
-      //onPress={() => onPress?.(movie)}
+      onPress={onPress}
       activeOpacity={0.85}
       className="bg-neutral-900 border border-neutral-800 rounded-2xl overflow-hidden shadow-lg shadow-black/40"
     >

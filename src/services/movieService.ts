@@ -1,9 +1,10 @@
 import api from "@/api/api";
 import { endpoints } from "@/api/endpoints";
-import { MovieGenres, PopularMovieResponse } from "@/models/MovieModels";
+import { MovieDetails, MovieGenres, PopularMovieResponse } from "@/models/MovieModels";
 import { tokenStorage } from "./tokenStorage";
 import { filterCSSAndStyleProperties } from "react-native-reanimated/lib/typescript/css/utils";
 import { Header } from "expo-router/build/react-navigation/index.js";
+import { PopularMovie } from "@/models/MovieModels";
 
 
 interface MovieFilterParams {
@@ -116,5 +117,32 @@ export const movieService={
             });
 
             return movie.data;
+        },
+       getMovieDetails: async (movie_id: string): Promise<MovieDetails> => {
+            const token = await tokenStorage.getAccessToken();
+            
+            try{
+                console.log("BASE URL:", api.defaults.baseURL);
+                console.log("ENDPOINT:", endpoints.GET_MOVIE_DETAILS(movie_id));
+
+                const response = await api.get(
+                    endpoints.GET_MOVIE_DETAILS(movie_id),
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        }
+                    }
+                );
+
+                return response.data;
+            }
+            catch (err: any) {
+                console.log("STATUS:", err.response?.status);
+                console.log("REQUEST URL:", err.config?.baseURL, err.config?.url);
+                console.log("RESPONSE:", err.response?.data);
+
+                return err
+            }
         }
+
 }

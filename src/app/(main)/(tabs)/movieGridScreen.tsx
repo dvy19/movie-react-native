@@ -109,8 +109,9 @@ export default function MovieGridScreen({
             });
 
             setMovies(data.results);
-            } catch (err) {
-            console.log(err);
+            }
+             catch (err) {
+                console.log(err);
             }
         };
 

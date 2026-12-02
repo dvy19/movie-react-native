@@ -20,6 +20,8 @@ export const endpoints={
 
     GET_MY_POST:"movies/posts/me/",
 
-    SEARCH_MOVIE:"movies/search/"
+    SEARCH_MOVIE:"movies/search/",
+
+    GET_MOVIE_DETAILS: (movie_id: string) => `/movies/movies/${movie_id}/`
 
 }
