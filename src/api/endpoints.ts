@@ -18,6 +18,8 @@ export const endpoints={
 
     GET_SELF_PROFILE:"accounts/get-self-profile/",
 
-    GET_MY_POST:"movies/posts/me/"
+    GET_MY_POST:"movies/posts/me/",
+
+    SEARCH_MOVIE:"movies/search/"
 
 }

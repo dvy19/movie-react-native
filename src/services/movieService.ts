@@ -5,6 +5,20 @@ import { tokenStorage } from "./tokenStorage";
 import { filterCSSAndStyleProperties } from "react-native-reanimated/lib/typescript/css/utils";
 import { Header } from "expo-router/build/react-navigation/index.js";
 
+
+interface MovieFilterParams {
+    page?: number;
+    language?: string;
+    sort_by?: string;
+    with_original_language?: string | null;
+    with_origin_country?: string | null;
+    include_adult?: boolean | string;
+    primary_release_year?: number | null;
+    "primary_release_date.gte"?: string | null;
+    "primary_release_date.lte"?: string | null;
+}
+
+
 export const movieService={
 
     getGenre:async():Promise<MovieGenres>=>{
@@ -38,13 +52,14 @@ export const movieService={
             with_original_language = null,
             with_origin_country = null,
             include_adult = false,
-            primary_release_year = null,
+            primary_release_year = null ,
             "primary_release_date.gte": releaseDateGte = null,
             "primary_release_date.lte": releaseDateLte = null,
-    }): Promise<PopularMovieResponse> => {
+    } : MovieFilterParams): Promise<PopularMovieResponse> => {
 
             const token = await tokenStorage.getAccessToken();
 
+            
             /*
             const params: Record<string, string | number | boolean> = {
                 page,
@@ -89,5 +104,17 @@ export const movieService={
                 });
 
             return response.data;
+        },
+
+        searchMovie: async (query: string, page: number = 1): Promise<PopularMovieResponse> => {
+            
+            const movie = await api.get(endpoints.SEARCH_MOVIE, {
+                params: {
+                    query,
+                    page
+                }
+            });
+
+            return movie.data;
         }
 }

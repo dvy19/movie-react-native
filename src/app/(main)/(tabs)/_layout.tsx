@@ -69,6 +69,16 @@ export default function TabsLayout() {
         }}
       />
 
+      <Tabs.Screen
+        name="movieGridScreen"
+        options={{
+          title: "MovieGridScreen",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person-outline" size={size}  />
+          ),
+        }}
+      />
+
 
     </Tabs>
   );

@@ -23,6 +23,7 @@ export function MovieList({
         const c=await storageService.getCountry()
 
         setCountry(c)
+        
         const movies=await movieService.filterMovies({
           with_origin_country:c
         })
